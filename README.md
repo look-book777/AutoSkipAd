@@ -1,57 +1,91 @@
+<div align="center">
+
 # 开屏跳过（AutoSkipAd）
 
-极简、零权限、无广告的 Android 开屏广告自动跳过工具，基于系统**无障碍服务（AccessibilityService）**实现，内置“摇一摇”跳转拦截。
+**37 KB 极简安装包，零联网权限，把每一秒开屏广告都省下来。**
 
-- 包名：`com.autoskip.adskip`
-- 大小：约 37 KB（纯 Java 编写，无任何第三方库、无 Gradle 依赖）
-- 兼容：Android 7.0（API 24）及以上
-- 姊妹项目（iOS 版）：[look-book777/AutoSkipAdIOS](https://github.com/look-book777/AutoSkipAdIOS)
+[![最新版本](https://img.shields.io/github/v/release/look-book777/AutoSkipAd?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2F6BFF)](https://github.com/look-book777/AutoSkipAd/releases/latest)
+[![安卓版本](https://img.shields.io/badge/Android-7.0%2B-brightgreen)](https://github.com/look-book777/AutoSkipAd/releases)
+[![联网权限](https://img.shields.io/badge/%E8%81%94%E7%BD%91%E6%9D%83%E9%99%90-0%20%C2%B7%20%E7%BA%AF%E6%9C%AC%E5%9C%B0-success)](https://github.com/look-book777/AutoSkipAd/blob/main/app/src/main/AndroidManifest.xml)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-## 功能特性
+[**立即下载 APK 直接安装**](https://github.com/look-book777/AutoSkipAd/releases/latest/download/AutoSkipAd.apk) · [使用说明](#安装与开启教程) · [常见问题](#常见问题) · [自行编译](#从源码自行编译)
 
-- **自动跳过开屏广告**：打开非系统应用后的 8 秒内，扫描界面中的“跳过 / 跳過 / skip”及小型“关闭 / close / ×”按钮并点击；匹配成功后自动把剩余扫描窗口缩短到 1.5 秒，减少耗电和误点。
-- **拦截“摇一摇”误跳转**：防止开屏广告摇一摇跳转到电商或浏览器应用，自动执行返回键回到原应用。
-- **防误触与日常使用保护**：
-  - 用户手动点击后的 1.5 秒内发生跳转，视为正常操作，不触发防跳返回。
-  - 系统应用、权限授权弹窗、应用安装器一律不按返回。
-  - 息屏或锁屏状态下停止一切点击与返回行为。
-  - 排除了“跳过片头 / 片尾 / 教程 / 引导”等非开屏广告文案；单次启动最多点击 4 次。
-- **独立开关**：应用内可分别开关“自动跳过广告”和“拦截摇一摇误跳转”。
+</div>
 
-## 隐私与安全
+> 打开 App 先看 5 秒广告？刚坐下手一抖来个“摇一摇”跳转电商？  
+> **开屏跳过**只用约 37 KB 的体积、不靠服务器、不收集任何隐私，在你看不见的几秒里悄悄点掉“跳过”，并顺手把误跳转拦回来。
 
-- **零普通权限**：`AndroidManifest.xml` 中没有申请任何普通权限，**没有联网权限（INTERNET）**，不收集、不上传任何数据。
-- 唯一的敏感能力是**无障碍服务**（用于读取屏幕按钮文字并模拟点击，这是所有同类工具的原理），完全在本地运行。
+![工作原理图](docs/images/how-it-works.png)
 
-## 下载与安装（普通用户）
+## 为什么值得装？
 
-1. 到本仓库右侧 [**Releases**](https://github.com/look-book777/AutoSkipAd/releases) 页面下载 `AutoSkipAd.apk`。
-2. 把 APK 传到手机并点击安装（需在系统弹窗中允许“安装未知来源应用”）。
-3. 打开「开屏跳过」，点击“开启无障碍服务”，在系统无障碍列表中找到「开屏跳过」并打开。
-4. **Android 13 及以上提示“受限制的设置”**：先进入 **系统设置 → 应用 → 开屏跳过**，点右上角菜单选择 **允许受限制的设置**（部分国产系统菜单文字略有差异），再返回开启无障碍服务。
-5. 开启后确认应用内显示“无障碍服务：已开启”。部分国产 ROM（小米/红米、OPPO、vivo、华为等）还需在系统设置里允许该应用**后台自启动 / 忽略电池优化**，防止系统杀后台导致失效。
+| 特性 | 开屏跳过 | 普通跳广告工具常见痛点 |
+|---|---|---|
+| **包体与依赖** | **约 37 KB**，纯 Java 手写，零第三方库、不用 Gradle | 动辄几十 MB，内置统计 SDK 拖慢启动 |
+| **权限干净程度** | **零普通权限，连 INTERNET 都没有** | 要求联网、悬浮窗、后台弹出等一堆权限 |
+| **防“摇一摇”跳转** | 内置自动返回拦截，支持独立开关 | 只能点按钮，跳走之后还得手动切回来 |
+| **防误伤日常操作** | 手动点击后 1.5 秒豁免、权限弹窗豁免、锁屏不工作 | 容易把你正常想点的弹窗、授权框误关掉 |
+| **省电克制** | 识别成功 1.5 秒后停止扫描，会话结束立即清理延迟任务 | 常驻高频扫描界面节点，后台耗电发热 |
+
+### 细节保护（不让好工具变成“捣乱工具”）
+- **不乱点弹窗**：排除了“跳过片头 / 片尾 / 教程 / 引导”等文案；“关闭”和小图标按钮有尺寸限制，不会误点全宽按钮。
+- **不打断授权**：系统权限授权框、安装器界面一律不干扰。
+- **不多点乱点**：每次启动最多点击 4 次，回到桌面立即停止。
+
+## 界面预览
+
+<div align="center">
+
+<img src="docs/images/preview-main.png" width="320" alt="开屏跳过主界面预览">
+
+*界面预览（开启无障碍服务后的主界面状态）*
+
+</div>
+
+## 安装与开启教程
+
+1. **下载安装**：点击上方 [**立即下载 APK**](https://github.com/look-book777/AutoSkipAd/releases/latest/download/AutoSkipAd.apk)，传到手机后点击安装（按系统提示允许一次“安装未知来源应用”）。
+2. **开启无障碍**：打开「开屏跳过」App，点击蓝色按钮 **开启无障碍服务**，在系统无障碍列表中找到 **开屏跳过** 并打开。
+3. **允许后台运行（国产 ROM 强烈建议）**：小米 / 红米、OPPO、一加、vivo、华为、荣耀等机型，建议在系统设置里允许本应用 **自启动** 并 **关闭电池优化 / 允许后台活动**，否则系统可能在清理后台后暂停服务。
+4. 回到 App，看到绿色的 **“无障碍服务：已开启”** 就大功告成了。
+
+> **Android 13+ 提示“受限制的设置”怎么办？**  
+> 这是因为你是通过侧载方式安装的 APK，谷歌限制直接开启无障碍。解决办法：  
+> **系统设置 → 应用 → 开屏跳过 → 右上角菜单（⋮）→ 允许受限制的设置**。之后再回无障碍列表开启即可。
+
+## 常见问题
+
+**Q：它需要联网吗？会把屏幕内容传出去吗？**  
+A：完全不需要联网。你可以去 `app/src/main/AndroidManifest.xml` 里查证——代码里没有声明 `INTERNET` 权限，物理上无法发起网络请求。所有识别都在手机本地完成。
+
+**Q：为什么有些 App 还是跳不过？**  
+A：目前采用的是通用关键字匹配（“跳过 / 跳過 / skip”等），个别把跳过按钮做成纯图片且无文字描述的广告可能识别不到。为保证不误点正常界面，我们刻意没有开放任意坐标盲点功能。
+
+**Q：iPhone 能用吗？**  
+A：iOS 沙盒机制不允许普通 App 这样做。如果你有未越狱的 iPhone，可以看看我做的姊妹项目 [AutoSkipAdIOS（清爽助手）](https://github.com/look-book777/AutoSkipAdIOS)（Safari 网页广告过滤 + 链接净化）。
 
 ## 从源码自行编译（Windows）
 
 项目不使用 Gradle，而是通过 [build.ps1](build.ps1) 直接调用 Google 官方命令行构建工具（`aapt2` + `javac` + `d8` + `zipalign` + `apksigner`）。
 
-### 准备工具链目录
+### 1. 准备工具链目录
 
-准备一个目录（例如 `D:\android-toolchain`），目录结构需包含：
+准备一个目录（例如 `D:\android-toolchain`），需包含：
 
-- `jdk-17`（或任意包含 `javac.exe` 的 JDK 目录，脚本会自动搜索）
+- 任意 JDK 目录（脚本会自动递归搜索其中的 `javac.exe`）
 - `sdk/platforms/android-34/android.jar`
 - `sdk/build-tools/34.0.0/`（含 `aapt2.exe`、`d8.bat`、`zipalign.exe`、`apksigner.bat`）
 
-### 生成签名配置（仅本地保存，已被 .gitignore 忽略）
+### 2. 生成签名配置
 
-首次签名可以用 JDK 的 `keytool` 生成密钥，再创建 `keystore.properties`：
+首次签名用 JDK 的 `keytool` 生成密钥，再创建本地配置文件：
 
 ```powershell
 keytool -genkeypair -v -keystore my-release.keystore -storepass 你的密码 -keypass 你的密码 -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AutoSkipAd, OU=Dev, O=Dev"
 ```
 
-在项目根目录新建 `keystore.properties`（该文件已在 `.gitignore` 中忽略，不会被上传）：
+在项目根目录新建 `keystore.properties`（该文件已被 `.gitignore` 忽略，不会上传到 Git）：
 
 ```properties
 storeFile=D:\path\to\my-release.keystore
@@ -60,15 +94,13 @@ keyPassword=你的密码
 keyAlias=mykey
 ```
 
-### 一键构建
-
-在项目根目录用 PowerShell 执行：
+### 3. 一键构建
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Toolchain "D:\android-toolchain"
 ```
 
-构建产物输出在 `app\release\AutoSkipAd.apk`。
+编译并签名后的 APK 位于 `app\release\AutoSkipAd.apk`。
 
 ## 项目结构
 
@@ -76,11 +108,12 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Toolchain "D:\android-tool
 app/src/main/
   AndroidManifest.xml                          清单文件（零普通权限声明）
   java/com/autoskip/adskip/MainActivity.java    主界面与开关状态管理
-  java/com/autoskip/adskip/SkipAdService.java   无障碍服务核心逻辑（扫描、点击、防摇一摇）
-  res/                                         图标、布局、字符串与无障碍服务配置
+  java/com/autoskip/adskip/SkipAdService.java   无障碍核心：扫描、点击、防摇一摇
+  res/                                         图标、布局、文案与无障碍服务配置
+docs/images/                                   README 预览图
 build.ps1                                      命令行一键编译、对齐与签名脚本
 ```
 
 ## License
 
-本项目基于 [MIT License](LICENSE) 开源。
+基于 [MIT License](LICENSE) 开源。觉得好用的话，欢迎点右上角一颗 Star。
