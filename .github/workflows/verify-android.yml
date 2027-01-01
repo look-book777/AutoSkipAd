@@ -1,0 +1,54 @@
+name: Verify Android build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test skip recognition and redirect decisions
+        shell: pwsh
+        run: |
+          $testSources = Get-ChildItem -Path app/src/test/java -Recurse -Filter '*.java' | ForEach-Object FullName
+          $policySources = @('app/src/main/java/com/autoskip/adskip/SkipLabel.java', 'app/src/main/java/com/autoskip/adskip/RedirectPolicy.java')
+          javac -encoding UTF-8 -d "$env:RUNNER_TEMP" @policySources @testSources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp "$env:RUNNER_TEMP" com.autoskip.adskip.SkipLabelTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp "$env:RUNNER_TEMP" com.autoskip.adskip.RedirectPolicyTest
+      - name: Build and verify APK
+        shell: pwsh
+        run: |
+          $sdkPath = $env:ANDROID_HOME
+          $sdkManager = Join-Path $sdkPath 'cmdline-tools\latest\bin\sdkmanager.bat'
+          & $sdkManager --install 'platforms;android-34' 'build-tools;34.0.0'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $toolchainPath = Join-Path $env:RUNNER_TEMP 'autoskipad-toolchain'
+          New-Item -ItemType Directory -Path $toolchainPath | Out-Null
+          New-Item -ItemType Junction -Path (Join-Path $toolchainPath 'jdk') -Target $env:JAVA_HOME | Out-Null
+          New-Item -ItemType Junction -Path (Join-Path $toolchainPath 'sdk') -Target $sdkPath | Out-Null
+          $testKeystore = Join-Path $env:RUNNER_TEMP 'autoskipad-ci.p12'
+          & keytool -genkeypair -keystore $testKeystore -storepass ci-test -keypass ci-test -alias ci -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=AutoSkipAd CI'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testKeyConfig = Join-Path $env:RUNNER_TEMP 'autoskipad-ci.properties'
+          @("storeFile=$testKeystore", "storePassword=ci-test", "keyPassword=ci-test", "keyAlias=ci") | Set-Content -LiteralPath $testKeyConfig
+          ./build.ps1 -Toolchain $toolchainPath -KeyConfig $testKeyConfig
+      - name: Upload test APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: AutoSkipAd-test-APK
+          path: app/release/AutoSkipAd.apk
+          if-no-files-found: error
+          retention-days: 14
