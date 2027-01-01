@@ -25,7 +25,10 @@ $classesDir = Join-Path $buildDir "classes"
 $dexDir = Join-Path $buildDir "dex"
 $outDir = Join-Path $projectRoot "app\release"
 
-$javacFile = Get-ChildItem -Path $Toolchain -Recurse -Filter "javac.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+$javacFile = Get-Item -LiteralPath (Join-Path $Toolchain "jdk\bin\javac.exe") -ErrorAction SilentlyContinue
+if ($null -eq $javacFile) {
+    $javacFile = Get-ChildItem -Path $Toolchain -Recurse -Filter "javac.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+}
 if ($null -eq $javacFile) {
     throw "JDK not found under $Toolchain"
 }

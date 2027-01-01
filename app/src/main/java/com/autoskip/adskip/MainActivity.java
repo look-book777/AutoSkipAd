@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
         switchView.setOnCheckedChangeListener((buttonView, isChecked) ->
                 prefs.edit().putBoolean(SkipAdService.KEY_ENABLED, isChecked).apply());
         Switch antiShakeView = findViewById(R.id.switch_anti_shake);
-        antiShakeView.setChecked(prefs.getBoolean(SkipAdService.KEY_ANTI_SHAKE, true));
+        antiShakeView.setChecked(prefs.getBoolean(SkipAdService.KEY_ANTI_SHAKE, false));
         antiShakeView.setOnCheckedChangeListener((buttonView, isChecked) ->
                 prefs.edit().putBoolean(SkipAdService.KEY_ANTI_SHAKE, isChecked).apply());
         Button openButton = findViewById(R.id.btn_open);

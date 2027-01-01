@@ -2,12 +2,12 @@
 <resources>
     <string name="app_name">开屏跳过</string>
     <string name="service_label">开屏跳过</string>
-    <string name="service_description">自动识别应用开屏广告中的“跳过”“关闭”按钮并点击，仅在应用打开后的数秒内生效。</string>
+    <string name="service_description">在应用打开后的数秒内识别并点击可通过无障碍操作的广告跳过按钮。识别在设备上完成。</string>
     <string name="subtitle">打开应用时自动关闭开屏广告</string>
     <string name="status_on">无障碍服务：已开启</string>
     <string name="status_off">无障碍服务：未开启</string>
     <string name="switch_label">自动跳过广告</string>
-    <string name="switch_anti_shake">拦截摇一摇误跳转（自动返回）</string>
+    <string name="switch_anti_shake">尝试返回广告误跳转（实验功能）</string>
     <string name="open_settings">开启无障碍服务</string>
     <string name="tips">开启步骤：点击上方按钮，在无障碍列表中找到“开屏跳过”并打开。\n若系统提示受限，请先到 系统设置 → 应用 → 开屏跳过 → 右上角菜单 → 允许受限设置。</string>
 </resources>

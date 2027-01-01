@@ -1,69 +1,33 @@
-<div align="center">
+# 开屏跳过 · AutoSkipAd for Android
 
-# 开屏跳过（AutoSkipAd）
+在 Android 上打开应用时，自动点击能识别的开屏广告「跳过」按钮。适用于 Android 7.0 及以上，识别在手机本地完成。
 
-**37 KB 极简安装包，零联网权限，把每一秒开屏广告都省下来。**
+[下载正式版 APK](https://github.com/look-book777/AutoSkipAd/releases/latest) · [安装与开启](#安装与开启) · [问题反馈](#问题反馈) · [English](#english) · [iPhone 版](https://github.com/look-book777/AutoSkipAdIOS)
 
-[![最新版本](https://img.shields.io/github/v/release/look-book777/AutoSkipAd?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2F6BFF)](https://github.com/look-book777/AutoSkipAd/releases/latest)
-[![安卓版本](https://img.shields.io/badge/Android-7.0%2B-brightgreen)](https://github.com/look-book777/AutoSkipAd/releases)
-[![联网权限](https://img.shields.io/badge/%E8%81%94%E7%BD%91%E6%9D%83%E9%99%90-0%20%C2%B7%20%E7%BA%AF%E6%9C%AC%E5%9C%B0-success)](https://github.com/look-book777/AutoSkipAd/blob/main/app/src/main/AndroidManifest.xml)
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+![无障碍服务已开启时的主界面](docs/images/preview-main.png)
 
-[**立即下载 APK 直接安装**](https://github.com/look-book777/AutoSkipAd/releases/latest/download/AutoSkipAd.apk) · [使用说明](#安装与开启教程) · [常见问题](#常见问题) · [自行编译](#从源码自行编译)
+## 安装与开启
 
-</div>
+1. 在 Releases 的附件中下载 `AutoSkipAd.apk`，按手机提示安装。
+2. 打开「开屏跳过」，点击「开启无障碍服务」，在系统列表中找到同名服务并开启。
+3. 回到应用确认状态，保持「自动跳过广告」开启。首次测试时，回桌面后打开一个有开屏广告的应用。
 
-> 打开 App 先看 5 秒广告？刚坐下手一抖来个“摇一摇”跳转电商？  
-> **开屏跳过**只用约 37 KB 的体积、不靠服务器、不收集任何隐私，在你看不见的几秒里悄悄点掉“跳过”，并顺手把误跳转拦回来。
+如果 Android 13 及以上提示「受限制的设置」，在系统设置中打开「应用 → 开屏跳过」，查看右上角菜单是否提供「允许受限设置」。各品牌的设置路径可能不同。仅为你信任的安装包开启无障碍权限。
 
-![工作原理图](docs/images/how-it-works.png)
+## 识别与隐私
 
-## 为什么值得装？
+- 只在应用刚切到前台时扫描当前窗口。新版优先识别「跳过广告」「Skip ad」等明确标签。单独的「跳过」「Skip」和带倒计时的同类按钮需要位于窗口角落。
+- 服务依赖应用提供的无障碍标签和点击动作。没有标签的图片按钮、通用「关闭」、以及未暴露点击动作的按钮可能需要手动处理。
+- 「尝试返回广告误跳转」属于实验功能。新版在首次设置时默认关闭，已有设置会沿用。只有会话内识别到跳过控件后才尝试返回。
+- 应用使用无障碍服务读取当前窗口、执行点击。清单里没有 `INTERNET` 权限、广告 SDK 或统计 SDK。可随时在应用内关闭自动跳过，或在系统设置里关闭无障碍服务。
 
-| 特性 | 开屏跳过 | 普通跳广告工具常见痛点 |
-|---|---|---|
-| **包体与依赖** | **约 37 KB**，纯 Java 手写，零第三方库、不用 Gradle | 动辄几十 MB，内置统计 SDK 拖慢启动 |
-| **权限干净程度** | **零普通权限，连 INTERNET 都没有** | 要求联网、悬浮窗、后台弹出等一堆权限 |
-| **防“摇一摇”跳转** | 内置自动返回拦截，支持独立开关 | 只能点按钮，跳走之后还得手动切回来 |
-| **防误伤日常操作** | 手动点击后 1.5 秒豁免、权限弹窗豁免、锁屏不工作 | 容易把你正常想点的弹窗、授权框误关掉 |
-| **省电克制** | 识别成功 1.5 秒后停止扫描，会话结束立即清理延迟任务 | 常驻高频扫描界面节点，后台耗电发热 |
+## 问题反馈
 
-### 细节保护（不让好工具变成“捣乱工具”）
-- **不乱点弹窗**：排除了“跳过片头 / 片尾 / 教程 / 引导”等文案；“关闭”和小图标按钮有尺寸限制，不会误点全宽按钮。
-- **不打断授权**：系统权限授权框、安装器界面一律不干扰。
-- **不多点乱点**：每次启动最多点击 4 次，回到桌面立即停止。
+遇到误点、漏点或服务退出时，请在 [Issues](https://github.com/look-book777/AutoSkipAd/issues/new) 提供手机型号、Android 版本、开屏跳过版本、目标应用及其版本、复现步骤和按钮文案。截图请先遮住通知和个人信息。正式下载包的更新以 Releases 为准。
 
-## 界面预览
+## English
 
-<div align="center">
-
-<img src="docs/images/preview-main.png" width="320" alt="开屏跳过主界面预览">
-
-*界面预览（开启无障碍服务后的主界面状态）*
-
-</div>
-
-## 安装与开启教程
-
-1. **下载安装**：点击上方 [**立即下载 APK**](https://github.com/look-book777/AutoSkipAd/releases/latest/download/AutoSkipAd.apk)，传到手机后点击安装（按系统提示允许一次“安装未知来源应用”）。
-2. **开启无障碍**：打开「开屏跳过」App，点击蓝色按钮 **开启无障碍服务**，在系统无障碍列表中找到 **开屏跳过** 并打开。
-3. **允许后台运行（国产 ROM 强烈建议）**：小米 / 红米、OPPO、一加、vivo、华为、荣耀等机型，建议在系统设置里允许本应用 **自启动** 并 **关闭电池优化 / 允许后台活动**，否则系统可能在清理后台后暂停服务。
-4. 回到 App，看到绿色的 **“无障碍服务：已开启”** 就大功告成了。
-
-> **Android 13+ 提示“受限制的设置”怎么办？**  
-> 这是因为你是通过侧载方式安装的 APK，谷歌限制直接开启无障碍。解决办法：  
-> **系统设置 → 应用 → 开屏跳过 → 右上角菜单（⋮）→ 允许受限制的设置**。之后再回无障碍列表开启即可。
-
-## 常见问题
-
-**Q：它需要联网吗？会把屏幕内容传出去吗？**  
-A：完全不需要联网。你可以去 `app/src/main/AndroidManifest.xml` 里查证——代码里没有声明 `INTERNET` 权限，物理上无法发起网络请求。所有识别都在手机本地完成。
-
-**Q：为什么有些 App 还是跳不过？**  
-A：目前采用的是通用关键字匹配（“跳过 / 跳過 / skip”等），个别把跳过按钮做成纯图片且无文字描述的广告可能识别不到。为保证不误点正常界面，我们刻意没有开放任意坐标盲点功能。
-
-**Q：iPhone 能用吗？**  
-A：iOS 沙盒机制不允许普通 App 这样做。如果你有未越狱的 iPhone，可以看看我做的姊妹项目 [AutoSkipAdIOS（清爽助手）](https://github.com/look-book777/AutoSkipAdIOS)（Safari 网页广告过滤 + 链接净化）。
+AutoSkipAd presses recognized app launch-ad skip buttons on Android 7.0+. It runs locally through Android Accessibility. Download `AutoSkipAd.apk` from [Releases](https://github.com/look-book777/AutoSkipAd/releases/latest), then enable **开屏跳过** in your phone’s Accessibility settings. Enable the optional redirect recovery only if you need it. When reporting a miss or a false click, include your Android version, the target app version, and the button label.
 
 ## 从源码自行编译（Windows）
 
@@ -116,4 +80,5 @@ build.ps1                                      命令行一键编译、对齐与
 
 ## License
 
-基于 [MIT License](LICENSE) 开源。觉得好用的话，欢迎点右上角一颗 Star。
+基于 [MIT License](LICENSE) 开源。
+
