@@ -18,12 +18,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Test skip labels
+      - name: Test skip recognition and redirect decisions
         shell: pwsh
         run: |
-          javac -encoding UTF-8 -d "$env:RUNNER_TEMP" app/src/main/java/com/autoskip/adskip/SkipLabel.java app/src/test/java/com/autoskip/adskip/SkipLabelTest.java
+          $testSources = Get-ChildItem -Path app/src/test/java -Recurse -Filter '*.java' | ForEach-Object FullName
+          $policySources = @('app/src/main/java/com/autoskip/adskip/SkipLabel.java', 'app/src/main/java/com/autoskip/adskip/RedirectPolicy.java')
+          javac -encoding UTF-8 -d "$env:RUNNER_TEMP" @policySources @testSources
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -cp "$env:RUNNER_TEMP" com.autoskip.adskip.SkipLabelTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp "$env:RUNNER_TEMP" com.autoskip.adskip.RedirectPolicyTest
       - name: Build and verify APK
         shell: pwsh
         run: |
@@ -41,3 +45,10 @@ jobs:
           $testKeyConfig = Join-Path $env:RUNNER_TEMP 'autoskipad-ci.properties'
           @("storeFile=$testKeystore", "storePassword=ci-test", "keyPassword=ci-test", "keyAlias=ci") | Set-Content -LiteralPath $testKeyConfig
           ./build.ps1 -Toolchain $toolchainPath -KeyConfig $testKeyConfig
+      - name: Upload test APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: AutoSkipAd-test-APK
+          path: app/release/AutoSkipAd.apk
+          if-no-files-found: error
+          retention-days: 14
