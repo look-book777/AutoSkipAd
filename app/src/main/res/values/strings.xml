@@ -4,10 +4,12 @@
     <string name="service_label">开屏跳过</string>
     <string name="service_description">在应用打开后的数秒内识别并点击可通过无障碍操作的广告跳过按钮。识别在设备上完成。</string>
     <string name="subtitle">打开应用时自动关闭开屏广告</string>
-    <string name="status_on">无障碍服务：已开启</string>
+    <string name="status_on">无障碍服务：已连接</string>
+    <string name="status_disconnected">无障碍开关已开启，服务未连接</string>
+    <string name="app_info">打开应用详情（后台设置）</string>
     <string name="status_off">无障碍服务：未开启</string>
     <string name="switch_label">自动跳过广告</string>
     <string name="switch_anti_shake">自动返回广告跳转（可选）</string>
-    <string name="open_settings">开启无障碍服务</string>
-    <string name="tips">开启步骤：点击上方按钮，在无障碍列表中找到“开屏跳过”并打开。\n若系统提示受限，请先到 系统设置 → 应用 → 开屏跳过 → 右上角菜单 → 允许受限设置。</string>
+    <string name="open_settings">打开无障碍设置</string>
+    <string name="tips">开启步骤：点击上方按钮，在无障碍列表中找到“开屏跳过”并打开。\n若系统提示受限，请先到 系统设置 → 应用 → 开屏跳过 → 右上角菜单 → 允许受限设置。\n如果服务经常断开，可在应用详情的电池用量中允许后台活动（菜单随系统版本变化）。</string>
 </resources>

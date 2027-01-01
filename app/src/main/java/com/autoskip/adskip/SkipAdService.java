@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.Display;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -31,10 +32,18 @@ public class SkipAdService extends AccessibilityService {
     public static final String KEY_ENABLED = "enabled";
     public static final String KEY_ANTI_SHAKE = "anti_shake";
 
+    private static final String TAG = "AutoSkipAd";
+    private static final long FAILURE_LOG_INTERVAL_MS = 5000L;
+    private static boolean connected;
+
+    static boolean isConnected() {
+        return connected;
+    }
+
     private static final long ACTIVE_DURATION_MS = 8000L;
     private static final long AFTER_SKIP_DURATION_MS = 1500L;
     private static final long[] SCAN_DELAYS_MS = {30L, 70L, 130L, 220L, 350L, 520L, 750L, 1050L, 1500L, 2100L, 2900L, 3900L, 5100L, 6600L};
-    private static final long SCAN_THROTTLE_MS = 50L;
+    private static final long SCAN_THROTTLE_MS = 100L;
     private static final long CLICK_COOLDOWN_MS = 250L;
     private static final long USER_SCAN_PAUSE_MS = 450L;
     private static final long OWN_CLICK_EVENT_MS = 450L;
@@ -48,7 +57,7 @@ public class SkipAdService extends AccessibilityService {
     private final Set<String> imePackages = new HashSet<>();
     private final Set<String> attemptedDestinations = new HashSet<>();
     private final Runnable scanTask = this::scanIfActive;
-    private final Runnable bounceTask = this::performBounceBack;
+    private final Runnable bounceTask = () -> runSafely(this::performBounceBack);
     private final Rect actionBounds = new Rect();
 
     private SharedPreferences prefs;
@@ -70,6 +79,7 @@ public class SkipAdService extends AccessibilityService {
     private String pendingDestination;
     private int pendingWindowId;
     private long pendingSince;
+    private long lastFailureAt = RedirectPolicy.NO_EVENT;
 
     private static final class Candidate {
         final AccessibilityNodeInfo action;
@@ -97,6 +107,12 @@ public class SkipAdService extends AccessibilityService {
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
         keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        runSafely(this::loadExcludedPackages);
+        connected = true;
+    }
+
+    private void loadExcludedPackages() {
+        loadHomePackage();
         imePackages.clear();
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
@@ -104,7 +120,6 @@ public class SkipAdService extends AccessibilityService {
                 imePackages.add(info.getPackageName());
             }
         }
-        loadHomePackage();
     }
 
     private void loadHomePackage() {
@@ -115,7 +130,27 @@ public class SkipAdService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
-        if (event == null || prefs == null) {
+        if (event != null && connected) {
+            runSafely(() -> handleAccessibilityEvent(event));
+        }
+    }
+
+    private void runSafely(Runnable callback) {
+        try {
+            callback.run();
+        } catch (RuntimeException error) {
+            long now = SystemClock.uptimeMillis();
+            if (now - lastFailureAt >= FAILURE_LOG_INTERVAL_MS) {
+                Log.w(TAG, "Accessibility callback failed; cleared the current session ("
+                        + error.getClass().getSimpleName() + ")");
+                lastFailureAt = now;
+            }
+            resetSession(null);
+        }
+    }
+
+    private void handleAccessibilityEvent(AccessibilityEvent event) {
+        if (prefs == null) {
             return;
         }
         if (!prefs.getBoolean(KEY_ENABLED, true) || !isDeviceReady()) {
@@ -316,8 +351,13 @@ public class SkipAdService extends AccessibilityService {
     }
 
     private void scanIfActive() {
+        runSafely(this::scanActiveWindow);
+    }
+
+    private void scanActiveWindow() {
         long now = SystemClock.uptimeMillis();
-        if (now >= scanUntil || clickCount >= MAX_CLICKS_PER_LAUNCH
+        if (!connected || now >= scanUntil || clickCount >= MAX_CLICKS_PER_LAUNCH
+                || now - lastScanTime < SCAN_THROTTLE_MS
                 || now - lastClickTime < CLICK_COOLDOWN_MS
                 || now - lastUserClickTime < USER_SCAN_PAUSE_MS) {
             return;
@@ -499,7 +539,15 @@ public class SkipAdService extends AccessibilityService {
     }
 
     @Override
+    public boolean onUnbind(Intent intent) {
+        connected = false;
+        resetSession(null);
+        return super.onUnbind(intent);
+    }
+
+    @Override
     public void onDestroy() {
+        connected = false;
         resetSession(null);
         super.onDestroy();
     }
